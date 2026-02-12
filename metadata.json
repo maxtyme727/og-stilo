@@ -1,0 +1,7 @@
+{
+  "name": "OG STILO",
+  "description": "Modern Chicano typography engine for cinematic urban renders and person-integrated reveals.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
