@@ -85,17 +85,17 @@ const HeroCarousel: React.FC<{ forceMute: boolean; onTryExample: (video: any) =>
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent pointer-events-none" />
-          <div className="absolute bottom-16 left-16 right-16 transition-all duration-1000 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="absolute bottom-8 left-8 right-8 lg:bottom-16 lg:left-16 lg:right-16 transition-all duration-1000 flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="max-w-xl">
               <div className="flex items-center gap-2 mb-4">
                  <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
                  <span className="text-[10px] font-black text-amber-500 uppercase tracking-[0.4em]">Cinematic Spec</span>
               </div>
-              <h3 className="text-white text-6xl lg:text-7xl font-black uppercase tracking-tighter leading-none mb-4 italic">{video.title}</h3>
-              <p className="text-zinc-500 text-base font-medium mb-8 max-w-md">{video.description}</p>
+              <h3 className="text-white text-4xl lg:text-7xl font-black uppercase tracking-tighter leading-none mb-4 italic">{video.title}</h3>
+              <p className="text-zinc-500 text-sm lg:text-base font-medium mb-8 max-w-md">{video.description}</p>
               <button 
                 onClick={(e) => { e.stopPropagation(); onTryExample(video); }}
-                className="group flex items-center gap-4 px-10 py-5 bg-white text-zinc-950 rounded-full font-black text-xs uppercase tracking-[0.3em] shadow-[0_20px_40px_rgba(255,255,255,0.2)] hover:bg-amber-500 transition-all hover:scale-105 active:scale-95"
+                className="group flex items-center gap-4 px-6 py-4 lg:px-10 lg:py-5 bg-white text-zinc-950 rounded-full font-black text-[10px] lg:text-xs uppercase tracking-[0.3em] shadow-[0_20px_40px_rgba(255,255,255,0.2)] hover:bg-amber-500 transition-all hover:scale-105 active:scale-95"
               >
                 <Play size={16} className="fill-current" /> Use This Aesthetic
               </button>
@@ -277,14 +277,14 @@ const App: React.FC = () => {
         finalImg = `data:${res.mimeType};base64,${res.data}`;
         setImageSrc(finalImg);
         setState(AppState.PLAYING);
-        addToHistory(inputText, inputStyle, finalImg, null, null);
+        addToHistory(inputText, inputStyle, finalImg, null, null, personImage);
         return;
       }
 
       if (isVideoEditing) {
         const vRes = await generateTextVideo(
           editPrompt || "Seamless street flow", 
-          null, null, 'extend', "", aspectRatio, videoMetadata
+          null, null, 'extend', "", aspectRatio, videoMetadata, personImage || undefined
         );
         finalVid = vRes.url;
         finalMeta = vRes.metadata;
@@ -293,7 +293,7 @@ const App: React.FC = () => {
         setState(AppState.PLAYING);
         setIsEditMode(false);
         setEditPrompt("");
-        addToHistory(inputText, inputStyle, imageSrc, finalVid, finalMeta);
+        addToHistory(inputText, inputStyle, imageSrc, finalVid, finalMeta, personImage);
         return;
       }
 
@@ -323,7 +323,7 @@ const App: React.FC = () => {
         setVideoMetadata(finalMeta);
       }
 
-      addToHistory(inputText, styleToUse, finalImg, finalVid, finalMeta);
+      addToHistory(inputText, styleToUse, finalImg, finalVid, finalMeta, personImage);
       setState(AppState.PLAYING);
     } catch (err: any) {
       setStatusMessage(err.message || "Creative lock occurred.");
@@ -331,7 +331,7 @@ const App: React.FC = () => {
     }
   };
 
-  const addToHistory = (text: string, style: string, img: string | null, vid: string | null, meta: any) => {
+  const addToHistory = (text: string, style: string, img: string | null, vid: string | null, meta: any, personImg: string | null) => {
     const newItem: ProductionItem = {
       id: Math.random().toString(36).substr(2, 9),
       text,
@@ -339,6 +339,7 @@ const App: React.FC = () => {
       imageSrc: img,
       videoSrc: vid,
       videoMetadata: meta,
+      personImage: personImg,
       timestamp: Date.now()
     };
     setHistory(prev => [newItem, ...prev]);
@@ -350,6 +351,7 @@ const App: React.FC = () => {
     setImageSrc(item.imageSrc);
     setVideoSrc(item.videoSrc);
     setVideoMetadata(item.videoMetadata);
+    setPersonImage(item.personImage || null);
     setState(AppState.PLAYING);
     setShowHistory(false);
   };
@@ -493,15 +495,15 @@ const App: React.FC = () => {
         )}
 
         {showHistory && (
-          <div className="absolute inset-0 z-50 bg-zinc-950/90 backdrop-blur-xl p-12 flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
-            <div className="w-full max-w-7xl flex items-center justify-between mb-12">
+          <div className="absolute inset-0 z-50 bg-zinc-950/90 backdrop-blur-xl p-6 lg:p-12 flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
+            <div className="w-full max-w-7xl flex items-center justify-between mb-8 lg:mb-12">
                <div>
-                 <h3 className="text-4xl font-black text-white italic uppercase tracking-tighter flex items-center gap-4">
-                   <Database className="text-amber-500" size={32} /> The Production Vault
+                 <h3 className="text-2xl lg:text-4xl font-black text-white italic uppercase tracking-tighter flex items-center gap-4">
+                   <Database className="text-amber-500" size={24} lg:size={32} /> The Production Vault
                  </h3>
-                 <p className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.4em] mt-2 italic">Archived Renders Database • Session History</p>
+                 <p className="text-[8px] lg:text-[10px] font-black text-zinc-500 uppercase tracking-[0.4em] mt-2 italic">Archived Renders Database • Session History</p>
                </div>
-               <button onClick={() => setShowHistory(false)} className="p-4 bg-zinc-900 rounded-full text-zinc-500 hover:text-white transition-all"><X size={32} /></button>
+               <button onClick={() => setShowHistory(false)} className="p-2 lg:p-4 bg-zinc-900 rounded-full text-zinc-500 hover:text-white transition-all"><X size={24} lg:size={32} /></button>
             </div>
             
             {history.length === 0 ? (
@@ -510,7 +512,7 @@ const App: React.FC = () => {
                 <p className="text-xs font-black uppercase tracking-widest italic">No archived assets found</p>
               </div>
             ) : (
-              <div className="w-full max-w-7xl grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 overflow-y-auto custom-scrollbar pr-4 pb-20">
+              <div className="w-full max-w-7xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-8 overflow-y-auto custom-scrollbar pr-2 lg:pr-4 pb-20">
                 {history.map((item) => (
                   <div key={item.id} className="group relative bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 hover:border-amber-500/50 transition-all shadow-xl hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)]">
                     <div className="aspect-video relative overflow-hidden bg-black">
@@ -556,16 +558,16 @@ const App: React.FC = () => {
     );
 
     return (
-      <div className="h-full overflow-y-auto custom-scrollbar p-10 lg:p-16 bg-zinc-950 relative">
-        <div className="flex items-center justify-between mb-16">
+      <div className="h-full overflow-y-auto custom-scrollbar p-4 lg:p-16 bg-zinc-950 relative">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-8 lg:mb-16 gap-6">
           <div>
-            <h2 className="text-6xl font-black tracking-tighter uppercase mb-3 italic">OG STILO Lab</h2>
+            <h2 className="text-4xl lg:text-6xl font-black tracking-tighter uppercase mb-3 italic">OG STILO Lab</h2>
             <div className="flex items-center gap-2">
                <div className="w-2 h-2 rounded-full bg-amber-500"></div>
-               <p className="text-[12px] font-black text-zinc-500 uppercase tracking-[0.4em]">Proprietary Chicano Motion Engine</p>
+               <p className="text-[10px] lg:text-[12px] font-black text-zinc-500 uppercase tracking-[0.4em]">Proprietary Chicano Motion Engine</p>
             </div>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-4 lg:gap-6">
              {history.length > 0 && (
                <button 
                  onClick={() => setShowHistory(true)} 
@@ -581,15 +583,15 @@ const App: React.FC = () => {
           </div>
         </div>
 
-        <form onSubmit={startProcess} className="grid grid-cols-1 lg:grid-cols-2 gap-20">
-          <div className="space-y-16">
+        <form onSubmit={startProcess} className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-20">
+          <div className="space-y-8 lg:space-y-16">
             {!isEditMode ? (
               <>
-                <div className="space-y-6">
+                <div className="space-y-4 lg:space-y-6">
                   <label className="text-[12px] font-black text-zinc-500 uppercase tracking-[0.3em] flex items-center gap-3"><Type size={16} className="text-amber-500"/> Master Script</label>
-                  <input type="text" value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder="ENTER YOUR PHRASE..." className="w-full bg-zinc-900 border border-zinc-800 rounded-[2rem] px-8 py-6 text-3xl font-black focus:ring-8 focus:ring-amber-500/5 outline-none transition-all text-white placeholder:text-zinc-800" required />
+                  <input type="text" value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder="ENTER YOUR PHRASE..." className="w-full bg-zinc-900 border border-zinc-800 rounded-[1.5rem] lg:rounded-[2rem] px-6 py-4 lg:px-8 lg:py-6 text-xl lg:text-3xl font-black focus:ring-8 focus:ring-amber-500/5 outline-none transition-all text-white placeholder:text-zinc-800" required />
                   
-                  <div className="space-y-4 pt-6">
+                  <div className="space-y-4 pt-4 lg:pt-6">
                     <label className="text-[10px] font-black text-zinc-600 uppercase tracking-widest flex items-center gap-3 italic"><Sparkles size={14} className="text-amber-500" /> Material Overlay</label>
                     <div className="flex flex-wrap gap-3">
                       {TEXT_EFFECTS.map(fx => (
@@ -681,20 +683,20 @@ const App: React.FC = () => {
                 </div>
               </div>
             </div>
-            <button type="submit" disabled={!inputText.trim() && !isEditMode} className="w-full py-10 bg-amber-500 text-zinc-950 font-black rounded-[3rem] shadow-[0_30px_60px_rgba(245,158,11,0.4)] flex items-center justify-center gap-6 text-3xl uppercase tracking-[0.3em] transition-all active:scale-95 hover:bg-amber-400 italic disabled:opacity-50">
-              {isEditMode ? <Scissors size={40} /> : shouldAnimate ? <Clapperboard size={40} /> : <ImageIcon size={40} />} 
+            <button type="submit" disabled={!inputText.trim() && !isEditMode} className="w-full py-6 lg:py-10 bg-amber-500 text-zinc-950 font-black rounded-[2rem] lg:rounded-[3rem] shadow-[0_30px_60px_rgba(245,158,11,0.4)] flex items-center justify-center gap-4 lg:gap-6 text-xl lg:text-3xl uppercase tracking-[0.3em] transition-all active:scale-95 hover:bg-amber-400 italic disabled:opacity-50">
+              {isEditMode ? <Scissors size={24} className="lg:w-10 lg:h-10" /> : shouldAnimate ? <Clapperboard size={24} className="lg:w-10 lg:h-10" /> : <ImageIcon size={24} className="lg:w-10 lg:h-10" />}
               {isEditMode ? 'Commit Cut' : shouldAnimate ? 'Start Action' : 'Render Frame'}
             </button>
           </div>
         </form>
 
-        <div className={`fixed right-12 bottom-12 z-[60] flex flex-col transition-all duration-700 ${isChatOpen ? 'w-[450px] h-[650px]' : 'w-20 h-20'}`}>
+        <div className={`fixed right-4 bottom-4 lg:right-12 lg:bottom-12 z-[60] flex flex-col transition-all duration-700 ${isChatOpen ? 'w-[calc(100vw-2rem)] h-[80vh] sm:w-[450px] sm:h-[650px]' : 'w-16 h-16 lg:w-20 lg:h-20'}`}>
           {!isChatOpen ? (
             <button 
               onClick={() => setIsChatOpen(true)}
-              className="w-full h-full bg-amber-500 text-zinc-950 rounded-[2.5rem] shadow-[0_20px_50px_rgba(245,158,11,0.5)] flex items-center justify-center hover:scale-110 transition-all active:scale-95 border-4 border-black group"
+              className="w-full h-full bg-amber-500 text-zinc-950 rounded-[2rem] lg:rounded-[2.5rem] shadow-[0_20px_50px_rgba(245,158,11,0.5)] flex items-center justify-center hover:scale-110 transition-all active:scale-95 border-4 border-black group"
             >
-              <MessageCircle size={36} className="group-hover:rotate-12 transition-transform" />
+              <MessageCircle size={24} className="group-hover:rotate-12 transition-transform lg:w-9 lg:h-9" />
             </button>
           ) : (
             <div className="w-full h-full bg-zinc-900 rounded-[3rem] shadow-[0_60px_120px_rgba(0,0,0,0.9)] flex flex-col border border-zinc-800 overflow-hidden animate-in zoom-in duration-500">
@@ -761,33 +763,33 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-zinc-950 font-sans transition-all duration-1000 selection:bg-amber-500 selection:text-zinc-950 overflow-hidden">
       <div className="flex-1 flex items-center justify-center p-4 lg:p-8 overflow-hidden relative">
-        <div className={`transition-all duration-1000 w-full flex flex-col lg:flex-row items-center justify-center ${isFlip ? 'max-w-7xl' : 'max-w-7xl gap-20'}`}>
-          <div className={`flex flex-col justify-center space-y-16 transition-all duration-1000 ${isFlip ? 'max-h-0 opacity-0 -translate-y-48 lg:w-0' : 'max-h-[1200px] opacity-100 lg:w-5/12'}`}>
-            <div className="min-w-[300px] lg:w-[600px]">
-              <div className="space-y-12">
-                <div className="font-black text-3xl tracking-tighter flex items-center gap-6 uppercase">
-                    <div className="w-16 h-16 bg-amber-500 rounded-3xl flex items-center justify-center shadow-[0_20px_40px_rgba(245,158,11,0.4)] rotate-6 hover:rotate-0 transition-all">
-                        <span className="text-zinc-950 text-2xl font-serif italic">OG</span>
+        <div className={`transition-all duration-1000 w-full flex flex-col lg:flex-row items-center justify-center ${isFlip ? 'max-w-7xl' : 'max-w-7xl gap-8 lg:gap-20'}`}>
+          <div className={`flex flex-col justify-center space-y-8 lg:space-y-16 transition-all duration-1000 ${isFlip ? 'max-h-0 opacity-0 -translate-y-48 lg:w-0 hidden lg:flex' : 'max-h-[1200px] opacity-100 lg:w-5/12'}`}>
+            <div className="w-full lg:w-[600px]">
+              <div className="space-y-6 lg:space-y-12 text-center lg:text-left">
+                <div className="font-black text-2xl lg:text-3xl tracking-tighter flex items-center justify-center lg:justify-start gap-4 lg:gap-6 uppercase">
+                    <div className="w-12 h-12 lg:w-16 lg:h-16 bg-amber-500 rounded-2xl lg:rounded-3xl flex items-center justify-center shadow-[0_20px_40px_rgba(245,158,11,0.4)] rotate-6 hover:rotate-0 transition-all">
+                        <span className="text-zinc-950 text-xl lg:text-2xl font-serif italic">OG</span>
                     </div>
                     <span className="italic text-white">STILO MOTION</span>
                 </div>
-                <h1 className="text-9xl lg:text-[14rem] font-black text-white tracking-tighter leading-[0.65] italic animate-hydraulics">OG STILO<br/><span className="text-zinc-800">NOIR</span></h1>
-                <p className="text-2xl text-zinc-500 font-medium leading-relaxed max-w-md italic">Next-gen Chicano motion engine. High-res street cinematic renders powered by Gemini.</p>
+                <h1 className="text-6xl lg:text-[14rem] font-black text-white tracking-tighter leading-[0.8] lg:leading-[0.65] italic animate-hydraulics">OG STILO<br/><span className="text-zinc-800">NOIR</span></h1>
+                <p className="text-lg lg:text-2xl text-zinc-500 font-medium leading-relaxed max-w-md mx-auto lg:mx-0 italic">Next-gen Chicano motion engine. High-res street cinematic renders powered by Gemini.</p>
               </div>
-              <div className="pt-20">
-                <button onClick={() => setViewMode('create')} className="px-20 py-10 bg-amber-500 text-zinc-950 text-4xl font-black rounded-[3rem] hover:scale-105 transition-all shadow-[0_50px_100px_rgba(245,158,11,0.4)] uppercase tracking-[0.2em] flex items-center gap-8 active:scale-95 group italic">
-                    <Wand2 size={48} className="group-hover:rotate-12 transition-transform"/> Enter Lab
+              <div className="pt-10 lg:pt-20 flex justify-center lg:justify-start">
+                <button onClick={() => setViewMode('create')} className="px-12 py-6 lg:px-20 lg:py-10 bg-amber-500 text-zinc-950 text-2xl lg:text-4xl font-black rounded-[2rem] lg:rounded-[3rem] hover:scale-105 transition-all shadow-[0_30px_60px_rgba(245,158,11,0.4)] lg:shadow-[0_50px_100px_rgba(245,158,11,0.4)] uppercase tracking-[0.2em] flex items-center gap-4 lg:gap-8 active:scale-95 group italic">
+                    <Wand2 size={32} className="group-hover:rotate-12 transition-transform lg:w-12 lg:h-12"/> Enter Lab
                 </button>
               </div>
             </div>
           </div>
-          <div className={`relative [perspective:5000px] transition-all duration-1000 ${isFlip ? 'w-full h-[96vh]' : 'w-full lg:w-7/12 h-[600px] lg:h-[850px]'}`}>
+          <div className={`relative [perspective:5000px] transition-all duration-1000 ${isFlip ? 'w-full h-[90vh] lg:h-[96vh]' : 'w-full lg:w-7/12 h-[500px] lg:h-[850px] mt-8 lg:mt-0'}`}>
              <div className={`relative w-full h-full transition-all duration-1000 [transform-style:preserve-3d] rounded-[5rem] ${isFlip ? '[transform:rotateY(180deg)]' : ''}`}>
                 <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] bg-black rounded-[5rem] overflow-hidden border border-zinc-900 shadow-[0_50px_150px_rgba(0,0,0,1)]">
                    <HeroCarousel forceMute={isFlip} onTryExample={handleTryExample} />
                 </div>
                 <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] bg-zinc-950 rounded-[5rem] overflow-hidden border border-zinc-900 shadow-[0_50px_150px_rgba(0,0,0,1)]">
-                   <button onClick={() => { setViewMode('gallery'); setIsEditMode(false); setIsChatOpen(false); }} className="absolute top-12 right-12 z-50 p-5 bg-zinc-900 rounded-full hover:bg-zinc-800 text-zinc-500 transition-all shadow-2xl active:scale-90 border border-zinc-800"><X size={32} /></button>
+                   <button onClick={() => { setViewMode('gallery'); setIsEditMode(false); setIsChatOpen(false); }} className="absolute top-4 right-4 lg:top-12 lg:right-12 z-50 p-3 lg:p-5 bg-zinc-900 rounded-full hover:bg-zinc-800 text-zinc-500 transition-all shadow-2xl active:scale-90 border border-zinc-800"><X size={24} className="lg:w-8 lg:h-8" /></button>
                    {renderContent()}
                 </div>
              </div>

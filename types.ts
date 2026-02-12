@@ -26,5 +26,6 @@ export interface ProductionItem {
   imageSrc: string | null;
   videoSrc: string | null;
   videoMetadata: any;
+  personImage?: string | null;
   timestamp: number;
 }
